@@ -3,7 +3,21 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Prompt Helper</title>
+    <title>Prompt Proof: check a prompt before you send it</title>
+    <meta
+      name="description"
+      content="Paste an AI prompt and see what will weaken the answer, why it matters, and how to rewrite it. Runs entirely in your browser."
+    />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%2317202B'/%3E%3Ctext x='16' y='24' font-size='24' text-anchor='middle' fill='%23FDFDFC' font-family='Georgia,serif'%3E%C2%B6%3C/text%3E%3C/svg%3E"
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=IBM+Plex+Mono:wght@400&family=IBM+Plex+Sans:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
     <link
       href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
       rel="stylesheet"
@@ -11,7 +25,208 @@
     <link href="style.css" rel="stylesheet" />
   </head>
   <body>
-    <h1 class="text-center mt-5">Prompt Helper</h1>
+    <a class="visually-hidden-focusable skip-link" href="#prompt"
+      >Skip to the prompt editor</a
+    >
+
+    <nav class="navbar proof-nav" aria-label="Main">
+      <div class="container-xxl">
+        <span class="navbar-brand mb-0"
+          ><span class="brand-mark" aria-hidden="true">&para;</span>Prompt
+          Proof</span
+        >
+        <div class="d-flex gap-2">
+          <button
+            class="btn btn-sm btn-outline-light"
+            type="button"
+            data-bs-toggle="offcanvas"
+            data-bs-target="#checks"
+            aria-controls="checks"
+          >
+            The six checks
+          </button>
+          <a
+            class="btn btn-sm btn-outline-light"
+            href="https://github.com/YounghaKweon/prompt-helper"
+            target="_blank"
+            rel="noopener"
+            >Source</a
+          >
+        </div>
+      </div>
+    </nav>
+
+    <main class="container-xxl py-4">
+      <div class="row g-4">
+        <section class="col-lg-7" aria-labelledby="page-title">
+          <h1 id="page-title" class="page-title">
+            Proof your prompt before you send it
+          </h1>
+          <p class="page-lede">
+            Paste a prompt below. Each note says what will weaken the answer and
+            how to fix it. Everything runs in your browser; nothing is sent
+            anywhere.
+          </p>
+
+          <div
+            class="d-flex flex-wrap gap-2 mb-3"
+            role="group"
+            aria-label="Example prompts"
+          >
+            <button
+              type="button"
+              class="btn btn-sm btn-outline-dark"
+              data-preset="weak"
+            >
+              Load weak prompt
+            </button>
+            <button
+              type="button"
+              class="btn btn-sm btn-outline-dark"
+              data-preset="strong"
+            >
+              Load strong prompt
+            </button>
+            <button
+              type="button"
+              class="btn btn-sm btn-outline-dark"
+              data-preset="conflict"
+            >
+              Load conflicting prompt
+            </button>
+            <button
+              type="button"
+              class="btn btn-sm btn-link text-secondary"
+              id="clear"
+            >
+              Clear
+            </button>
+          </div>
+
+          <label for="prompt" class="form-label editor-label"
+            >Your prompt</label
+          >
+          <div class="editor" id="editor">
+            <div class="editor-backdrop" id="backdrop" aria-hidden="true"></div>
+            <textarea
+              id="prompt"
+              class="editor-input"
+              rows="8"
+              spellcheck="false"
+              placeholder="Paste or write a prompt…"
+              aria-describedby="live-status"
+            ></textarea>
+          </div>
+
+          <div class="d-flex align-items-center gap-3 mt-2 mb-4">
+            <button type="button" class="btn btn-dark" id="analyze">
+              Analyze prompt
+            </button>
+            <span class="small text-secondary"
+              >Notes also update as you type.</span
+            >
+          </div>
+
+          <h2 class="visually-hidden">Prompt statistics</h2>
+          <div class="metrics" id="metrics">
+            <div class="metric-score">
+              <div class="d-flex align-items-baseline justify-content-between">
+                <span class="metric-label">Quality score</span>
+                <span class="score-verdict" id="score-verdict">&nbsp;</span>
+              </div>
+              <div class="d-flex align-items-center gap-3">
+                <span class="score-number" id="score-number">&ndash;</span>
+                <div
+                  class="progress flex-grow-1 score-bar"
+                  role="progressbar"
+                  aria-label="Quality score"
+                  aria-valuemin="0"
+                  aria-valuemax="100"
+                  aria-valuenow="0"
+                  id="score-progress"
+                >
+                  <div
+                    class="progress-bar"
+                    id="score-bar"
+                    style="width: 0%"
+                  ></div>
+                </div>
+              </div>
+            </div>
+            <dl class="metric-grid mb-0">
+              <div>
+                <dt>Words</dt>
+                <dd id="m-words">0</dd>
+              </div>
+              <div>
+                <dt>Tokens (est.)</dt>
+                <dd
+                  id="m-tokens"
+                  data-bs-toggle="tooltip"
+                  title="Estimated as characters divided by 4. Real tokenizers differ by model."
+                >
+                  0
+                </dd>
+              </div>
+              <div>
+                <dt>Notes</dt>
+                <dd id="m-flags">0</dd>
+              </div>
+              <div class="metric-wide">
+                <dt>By severity</dt>
+                <dd id="m-severity">None yet</dd>
+              </div>
+            </dl>
+          </div>
+        </section>
+
+        <section class="col-lg-5" aria-labelledby="notes-title">
+          <div class="notes-panel">
+            <div class="d-flex align-items-center justify-content-between mb-3">
+              <h2 id="notes-title" class="h5 mb-0 notes-title">Notes</h2>
+              <span class="badge text-bg-dark" id="notes-count">0</span>
+            </div>
+            <p class="visually-hidden" id="live-status" aria-live="polite"></p>
+            <div id="notes" class="d-grid gap-3"></div>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <div
+      class="offcanvas offcanvas-end"
+      tabindex="-1"
+      id="checks"
+      aria-labelledby="checks-title"
+    >
+      <div class="offcanvas-header">
+        <h2 class="offcanvas-title h5" id="checks-title">The six checks</h2>
+        <button
+          type="button"
+          class="btn-close"
+          data-bs-dismiss="offcanvas"
+          aria-label="Close"
+        ></button>
+      </div>
+      <div class="offcanvas-body">
+        <p>
+          Each check looks for one habit that makes answers worse. When two
+          checks flag the same words, the one listed first wins.
+        </p>
+        <ol class="check-list" id="check-list"></ol>
+        <h3 class="h6 mt-4">How the score works</h3>
+        <p class="small">
+          It starts at 100. Each high note takes off 15, each medium note 8,
+          each low note 3, down to a minimum of 0.
+        </p>
+        <h3 class="h6 mt-4">What these checks can't do</h3>
+        <p class="small mb-0">
+          They match patterns; they don't understand your prompt. A check can
+          flag a phrase that is fine in context ("too short" about a cable) and
+          miss a vague prompt that uses none of the words it knows.
+        </p>
+      </div>
+    </div>
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
     <script src="rules.js"></script>

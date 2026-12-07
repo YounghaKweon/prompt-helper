@@ -1,0 +1,429 @@
+:root {
+  --ink: #17202b;
+  --desk: #e8ecef;
+  --paper: #fdfdfc;
+  --red-pen: #c2362b;
+  --highlighter: #e8b200;
+  --pencil: #3a6ea5;
+  --sign-off: #1e6f5c;
+  --rule: #cdd4da;
+
+  --font-ui: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  --font-display: "Fraunces", Georgia, "Times New Roman", serif;
+
+  --editor-pad: 1rem 1.1rem;
+  --editor-line: 1.85;
+
+  --bs-body-bg: var(--desk);
+  --bs-body-color: var(--ink);
+  --bs-body-font-family: var(--font-ui);
+  --bs-border-radius: 0.375rem;
+  --bs-border-color: var(--rule);
+}
+
+body {
+  min-height: 100vh;
+}
+
+.skip-link {
+  position: absolute;
+  top: 0.5rem;
+  left: 0.5rem;
+  z-index: 2000;
+  background: var(--paper);
+  padding: 0.4rem 0.8rem;
+  border-radius: var(--bs-border-radius);
+}
+
+/* Navbar */
+
+.proof-nav {
+  background: var(--ink);
+  padding-block: 0.6rem;
+}
+
+.proof-nav .navbar-brand {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 1.3rem;
+  color: var(--paper);
+  letter-spacing: 0.01em;
+}
+
+.brand-mark {
+  display: inline-block;
+  margin-right: 0.45rem;
+  color: var(--highlighter);
+}
+
+/* Intro */
+
+.page-title {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: clamp(1.6rem, 1.2rem + 1.6vw, 2.2rem);
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+  margin-bottom: 0.5rem;
+}
+
+.page-lede {
+  max-width: 38rem;
+  color: #46525f;
+  margin-bottom: 1.25rem;
+}
+
+.editor-label {
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #46525f;
+  margin-bottom: 0.35rem;
+}
+
+/* Editor with highlight overlay.
+   The textarea and the backdrop must share font, padding, line height and
+   wrapping exactly, or the marks drift away from the text. The textarea grows
+   with its content (see app.js), so neither element scrolls on its own. */
+
+.editor {
+  position: relative;
+  background: var(--paper);
+  border: 1px solid var(--rule);
+  border-radius: var(--bs-border-radius);
+  box-shadow: 0 1px 0 rgba(23, 32, 43, 0.04);
+}
+
+.editor:focus-within {
+  border-color: var(--ink);
+  outline: 3px solid rgba(58, 110, 165, 0.35);
+  outline-offset: 1px;
+}
+
+.editor-input,
+.editor-backdrop {
+  font-family: var(--font-mono);
+  font-size: 0.95rem;
+  line-height: var(--editor-line);
+  letter-spacing: 0;
+  padding: var(--editor-pad);
+  white-space: pre-wrap;
+  overflow-wrap: break-word;
+  word-break: normal;
+  tab-size: 4;
+  margin: 0;
+  border: 0;
+}
+
+.editor-input {
+  position: relative;
+  display: block;
+  width: 100%;
+  min-height: 12rem;
+  resize: none;
+  overflow: hidden;
+  background: transparent;
+  color: var(--ink);
+  caret-color: var(--ink);
+  border-radius: inherit;
+}
+
+.editor-input:focus {
+  outline: none;
+}
+
+.editor-input::placeholder {
+  color: #8a96a2;
+}
+
+.editor-backdrop {
+  position: absolute;
+  inset: 0;
+  color: transparent;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+/* Proofing marks: severity is carried by style as well as colour. */
+
+.hl {
+  position: relative;
+  padding: 0;
+  color: transparent;
+  border-radius: 2px;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+  text-underline-offset: 0.25em;
+}
+
+.hl-high {
+  background: rgba(194, 54, 43, 0.13);
+  text-decoration: underline wavy var(--red-pen);
+  text-decoration-thickness: 1.5px;
+}
+
+.hl-medium {
+  background: rgba(232, 178, 0, 0.32);
+}
+
+.hl-low {
+  background: rgba(58, 110, 165, 0.1);
+  text-decoration: underline dotted var(--pencil);
+  text-decoration-thickness: 2px;
+}
+
+.hl-first::after {
+  content: attr(data-n);
+  position: absolute;
+  top: -0.62em;
+  right: -0.35em;
+  min-width: 1.2em;
+  padding: 0.18em 0.32em;
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--paper);
+  font: 600 0.62rem/1 var(--font-ui);
+  text-align: center;
+  text-decoration: none;
+}
+
+.hl.is-active {
+  outline: 2px solid var(--ink);
+  outline-offset: 1px;
+}
+
+.hl.pulse {
+  animation: pulse 0.9s ease-out 1;
+}
+
+@keyframes pulse {
+  0% { box-shadow: 0 0 0 0 rgba(23, 32, 43, 0.55); }
+  100% { box-shadow: 0 0 0 10px rgba(23, 32, 43, 0); }
+}
+
+/* Metrics */
+
+.metrics {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: 1fr;
+  background: var(--paper);
+  border: 1px solid var(--rule);
+  border-radius: var(--bs-border-radius);
+  padding: 1rem 1.1rem;
+}
+
+@media (min-width: 768px) {
+  .metrics {
+    grid-template-columns: 1.1fr 1fr;
+    align-items: center;
+  }
+}
+
+.metric-label,
+.metric-grid dt {
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: #5b6773;
+}
+
+.score-number {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 2.6rem;
+  line-height: 1;
+  min-width: 3.2rem;
+}
+
+.score-verdict {
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.score-bar {
+  height: 0.8rem;
+  background: #dde3e8;
+  border-radius: 999px;
+}
+
+.score-bar .progress-bar {
+  transition: width 0.25s ease, background-color 0.25s ease;
+}
+
+.score-good .progress-bar { background: var(--sign-off); }
+.score-fair .progress-bar { background: var(--highlighter); }
+.score-poor .progress-bar { background: var(--red-pen); }
+.score-good .score-verdict { color: var(--sign-off); }
+.score-fair .score-verdict { color: #8a6a00; }
+.score-poor .score-verdict { color: var(--red-pen); }
+
+.metric-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.75rem 1rem;
+}
+
+.metric-grid dd {
+  margin: 0;
+  font-size: 1.25rem;
+  font-weight: 600;
+}
+
+.metric-grid .metric-wide {
+  grid-column: 1 / -1;
+}
+
+.metric-grid .metric-wide dd {
+  font-size: 0.95rem;
+  font-weight: 500;
+}
+
+/* Notes */
+
+.notes-panel {
+  background: transparent;
+}
+
+@media (min-width: 992px) {
+  .notes-panel {
+    position: sticky;
+    top: 1rem;
+    max-height: calc(100vh - 2rem);
+    overflow-y: auto;
+    padding-right: 0.25rem;
+  }
+}
+
+.notes-title {
+  font-family: var(--font-display);
+  font-weight: 600;
+}
+
+.note {
+  background: var(--paper);
+  border: 1px solid var(--rule);
+  border-left-width: 5px;
+  border-radius: var(--bs-border-radius);
+  scroll-margin-block: 1rem;
+}
+
+.note:focus-visible {
+  outline: 3px solid rgba(58, 110, 165, 0.45);
+  outline-offset: 2px;
+}
+
+.note-high { border-left-color: var(--red-pen); }
+.note-medium { border-left-color: var(--highlighter); }
+.note-low { border-left-color: var(--pencil); }
+
+.note.is-active,
+.note.is-focused {
+  border-color: var(--ink);
+  box-shadow: 0 2px 10px rgba(23, 32, 43, 0.12);
+}
+
+.note-n {
+  flex: none;
+  min-width: 1.7rem;
+  height: 1.7rem;
+  display: inline-grid;
+  place-items: center;
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--paper);
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+
+.note-title {
+  font-size: 1rem;
+  font-weight: 600;
+  margin: 0;
+}
+
+.note-meta {
+  font-size: 0.78rem;
+  color: #5b6773;
+}
+
+.sev-badge {
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  cursor: help;
+}
+
+.sev-high { background: var(--red-pen); color: #fff; }
+.sev-medium { background: var(--highlighter); color: var(--ink); }
+.sev-low { background: var(--pencil); color: #fff; }
+
+.note-label {
+  display: block;
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: #5b6773;
+  margin-bottom: 0.1rem;
+}
+
+.note-found code {
+  font-family: var(--font-mono);
+  font-size: 0.88rem;
+  color: var(--ink);
+  background: #eef1f3;
+  padding: 0.1em 0.4em;
+  border-radius: 3px;
+}
+
+.note p {
+  margin-bottom: 0.7rem;
+  font-size: 0.93rem;
+}
+
+.note p:last-child {
+  margin-bottom: 0;
+}
+
+.notes-empty {
+  background: var(--paper);
+  border: 1px dashed #aab4be;
+  border-radius: var(--bs-border-radius);
+  padding: 1.25rem;
+}
+
+.notes-empty h3 {
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.notes-clean {
+  border-style: solid;
+  border-color: var(--sign-off);
+}
+
+/* Offcanvas */
+
+.check-list {
+  padding-left: 1.2rem;
+}
+
+.check-list li {
+  margin-bottom: 1rem;
+}
+
+.check-list .check-name {
+  font-weight: 600;
+}
+
+/* Marks pulse only when motion is welcome. */
+
+@media (prefers-reduced-motion: reduce) {
+  .hl.pulse { animation: none; }
+  .score-bar .progress-bar { transition: none; }
+}
